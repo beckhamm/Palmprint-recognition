@@ -5,10 +5,11 @@
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**Can a lightweight, phone-friendly CNN identify people by their palm, without any fine-tuning?**
-This project extracts ImageNet features from **MobileNetV3** (Small and Large), trains a **linear SVM** on them,
-and benchmarks the result against two classic baselines on the public **Tongji contactless palmprint** dataset,
-using the standard *cross-session* protocol: enrol on images from one day, recognise images taken on another day.
+**Can a lightweight, phone-friendly CNN identify people by their palm, without any fine-tuning?** Yes, if you keep
+the spatial layout: frozen **MobileNetV3** features + a **linear SVM** reach **99.3% rank-1** on 600 palms, up from
+62-65% with the usual global pooling. The project benchmarks this against two classic baselines on the public
+**Tongji contactless palmprint** dataset, using the standard *cross-session* protocol: enrol on images from one
+day, recognise images taken on another day.
 
 It reports both biometric tasks:
 
@@ -17,6 +18,18 @@ It reports both biometric tasks:
   false-accept rate.
 
 ## Results
+
+**Key findings**
+
+- **Where you pool decides everything.** The textbook recipe (global-average-pooled ImageNet features + SVM) gets
+  only **61-65% rank-1**. Keeping a 7 x 7 grid of mid-level MobileNetV3 features instead lifts the same frozen
+  network to **99.3% rank-1 and 0.32% EER**. A palm is identified by *where* its lines run, and global pooling
+  throws exactly that away.
+- **The classic baseline is still the one to beat.** CompCode, a hand-crafted Gabor method from 2004, scores
+  **99.83% rank-1 / 0.17% EER** on this aligned, single-device dataset. Frozen MobileNetV3 gets within half a point
+  without any palm-specific training; fine-tuning would be the next step.
+- **One enrolment image is enough to start.** With the grid features, a single image per palm already identifies
+  **97.5%** of next-day images by cosine similarity, and three images give 99.4% with the SVM.
 
 <!-- RESULTS:START -->
 Cross-session protocol on **600 palms**: 6,000 enrolment images (session 1), 6,000 test images taken on another day (session 2). Produced by the [`Benchmark`](.github/workflows/benchmark.yml) workflow on a GitHub-hosted CPU runner (14.4 min end to end).
@@ -131,7 +144,8 @@ scripts/         dataset download, job-summary table
 ## Limitations
 
 - Features are frozen ImageNet features. Fine-tuning with a metric-learning loss (ArcFace, triplet) would very
-  likely do better; this project measures how far a phone-sized, training-free backbone gets on its own.
+  likely close the last half point to CompCode; this project measures how far a phone-sized, training-free
+  backbone gets on its own.
 - Tongji ROIs are already aligned by the dataset authors. A real system also needs palm detection and ROI
   extraction, plus liveness checks against printed or replayed palms.
 - One dataset, one capture device. Cross-device performance is not measured here.
