@@ -44,7 +44,7 @@ representation based identification approach*, Pattern Recognition 69 (2017).
 |---|---|
 | **CompCode** | Competitive coding (Kong & Zhang, 2004): 6 Gabor orientations, winner-take-all code, angular distance with small shifts. The classic hand-crafted palmprint baseline. |
 | **Pixels + PCA + SVM** | "Eigenpalms": 32 x 32 pixels, PCA whitening, linear SVM. |
-| **MobileNetV3-Small + SVM** | 576-d global-average-pooled ImageNet features, L2 + standardisation, one-vs-rest linear SVM. |
+| **MobileNetV3-Small + SVM** | 576-d global-average-pooled ImageNet features, L2 + standardisation, linear SVM (libsvm, one-vs-one). |
 | **MobileNetV3-Large + SVM** | Same with the 960-d Large backbone. |
 | **... + cosine template** | No training at all: each palm is the mean of its normalised features; match by cosine similarity. |
 

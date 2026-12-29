@@ -5,14 +5,17 @@ import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import Normalizer, StandardScaler
-from sklearn.svm import SVC, LinearSVC
+from sklearn.svm import SVC
 
 
 def svm_pipeline(kind: str = "linear", pca: int | None = None, C: float = 1.0):
     steps = [Normalizer(), StandardScaler()]
     if pca:
         steps.append(PCA(pca, whiten=True, random_state=0))
-    steps.append(LinearSVC(C=C, max_iter=5000) if kind == "linear" else SVC(C=C, kernel="rbf", gamma="scale"))
+    # libsvm's one-vs-one SVC: with 600 classes and 10 images each, its 180k tiny pairwise problems train in seconds,
+    # while one-vs-rest LinearSVC needs hours to converge on the same data.
+    kernel = "linear" if kind == "linear" else "rbf"
+    steps.append(SVC(C=C, kernel=kernel, gamma="scale", decision_function_shape="ovr", cache_size=1000))
     return make_pipeline(*steps)
 
 
