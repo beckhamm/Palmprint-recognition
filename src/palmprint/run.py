@@ -85,36 +85,37 @@ def run(samples, out: Path, variants=("small", "large"), weights="imagenet", few
     for v in variants:
         t = time.time()
         fx = MobileNetV3Features(v, weights=weights)
-        fg, fp = fx(g_img), fx(p_img)
-        feats[v] = (fg, fp)
+        fg, fp = fx.extract(g_img), fx.extract(p_img)
         timings[f"{fx.name} features"] = round(time.time() - t, 1)
-        clf = svm_pipeline("linear", C=svm_c).fit(fg, g_ids)
-        results[f"{fx.name} + linear SVM"] = summarize(svm_scores(clf, fp), true_idx)
-        results[f"{fx.name} + cosine template"] = summarize(cosine_scores(fg, g_ids, fp, classes), true_idx)
-        log(f"{fx.name}: SVM rank-1 {results[f'{fx.name} + linear SVM']['rank1']:.4f}, feature dim {fg.shape[1]}")
+        n_pca = int(min(512, len(gal) - 1))
+        for view, label, pca in (("gap", "global pooling", None), ("grid", "7x7 mid-level grid", n_pca)):
+            name = f"{fx.name} ({label})"
+            clf = svm_pipeline("linear", pca=pca, C=svm_c).fit(fg[view], g_ids)
+            results[f"{name} + linear SVM"] = summarize(svm_scores(clf, fp[view]), true_idx)
+            results[f"{name} + cosine template"] = summarize(
+                cosine_scores(fg[view], g_ids, fp[view], classes), true_idx)
+            feats[name] = (fg[view], fp[view], pca)
+            log(f"{name}: SVM rank-1 {results[f'{name} + linear SVM']['rank1']:.4f}, dim {fg[view].shape[1]}")
 
     # Few-shot: how many enrolment images per palm does the best extractor need?
-    best_v = variants[-1]
-    fg, fp = feats[best_v]
+    best_name = max(feats, key=lambda n: results[f"{n} + linear SVM"]["rank1"])
+    fg, fp, pca = feats[best_name]
     curve = []
-    order = np.argsort([Path(s.path).name for s in gal], kind="stable")
     for k in few_shot:
-        keep = []
-        for c in classes:
-            idx = [i for i in order if g_ids[i] == c][:k]
-            keep += idx
-        keep = np.array(keep)
+        keep = np.concatenate([np.flatnonzero(g_ids == c)[:k] for c in classes])
         row = {"images_per_palm": k,
                "cosine_rank1": summarize(cosine_scores(fg[keep], g_ids[keep], fp, classes), true_idx)["rank1"]}
         if k >= 2:
-            clf = svm_pipeline("linear", C=svm_c).fit(fg[keep], g_ids[keep])
+            p = min(pca, len(keep) - 1) if pca else None
+            clf = svm_pipeline("linear", pca=p, C=svm_c).fit(fg[keep], g_ids[keep])
             row["svm_rank1"] = summarize(svm_scores(clf, fp), true_idx)["rank1"]
         curve.append(row)
     metrics = {
         "protocol": "cross-session: session 1 = gallery/train, session 2 = probe/test",
         "palms": int(len(classes)), "gallery_images": len(gal), "probe_images": len(prb),
         "results": {k: {m: v[m] for m in ("rank1", "rank5", "eer", "tar@far=1e-3")} for k, v in results.items()},
-        "few_shot": curve, "seconds": timings, "total_minutes": round((time.time() - t_start) / 60, 1),
+        "few_shot_features": best_name, "few_shot": curve, "seconds": timings,
+        "total_minutes": round((time.time() - t_start) / 60, 1),
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))

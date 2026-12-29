@@ -70,8 +70,8 @@ representation based identification approach*, Pattern Recognition 69 (2017).
 |---|---|
 | **CompCode** | Competitive coding (Kong & Zhang, 2004): 6 Gabor orientations, winner-take-all code, angular distance with small shifts. The classic hand-crafted palmprint baseline. |
 | **Pixels + PCA + SVM** | "Eigenpalms": 32 x 32 pixels, PCA whitening, linear SVM. |
-| **MobileNetV3-Small + SVM** | 576-d global-average-pooled ImageNet features, L2 + standardisation, linear SVM (libsvm, one-vs-one). |
-| **MobileNetV3-Large + SVM** | Same with the 960-d Large backbone. |
+| **MobileNetV3 (global pooling) + SVM** | Final 7 x 7 map, global-average-pooled (576-d Small, 960-d Large), L2 + standardisation, linear SVM (libsvm, one-vs-one). The textbook transfer-learning recipe. |
+| **MobileNetV3 (7x7 mid-level grid) + SVM** | A stride-16 block (14 x 14 map) pooled to a 7 x 7 grid and flattened, signed square root + L2, PCA to 512, linear SVM. Keeps *where* the lines are. |
 | **... + cosine template** | No training at all: each palm is the mean of its normalised features; match by cosine similarity. |
 
 A few-shot experiment then asks how many enrolment images per palm (1, 2, 3, 5, 10) the best extractor needs.
@@ -97,7 +97,7 @@ pip install -r requirements.txt
 make data        # downloads Tongji ROI images into data/tongji/ROI
 make benchmark   # writes reports/metrics.json and reports/figures/*
 make smoke       # 1-minute run on generated palm-like images (a wiring check, not a result)
-make test        # 15 tests; no downloads needed
+make test        # 16 tests; no downloads needed
 ```
 
 Use the recognizer on your own ROI images:

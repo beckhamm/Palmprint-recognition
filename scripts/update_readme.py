@@ -21,7 +21,7 @@ for name, r in res.items():
     b = "**" if name == best else ""
     lines.append(f"| {b}{name}{b} | {b}{100 * r['rank1']:.2f}%{b} | {100 * r['rank5']:.2f}% | "
                  f"{100 * r['eer']:.2f}% | {100 * r['tar@far=1e-3']:.2f}% |")
-lines += ["", "**Enrolment images needed** (best extractor):", "",
+lines += ["", f"**Enrolment images needed** ({m.get('few_shot_features', 'best MobileNetV3 features')}):", "",
           "| Images per palm | Cosine template rank-1 | Linear SVM rank-1 |", "|---|---|---|"]
 for r in m["few_shot"]:
     svm = f"{100 * r['svm_rank1']:.2f}%" if "svm_rank1" in r else "–"

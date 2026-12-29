@@ -6,9 +6,16 @@ from scipy import ndimage
 
 from .data import load_gray, to_rgb255
 
+MID_LAYER = {"small": "expanded_conv_7_add", "large": "expanded_conv_11_add"}  # stride 16: 14 x 14 maps
+
 
 class MobileNetV3Features:
-    """Global-average-pooled MobileNetV3 features (ImageNet weights, no fine-tuning).
+    """MobileNetV3 features (ImageNet weights, no fine-tuning), two views from one forward pass.
+
+    * ``gap``: the final 7 x 7 map, global-average-pooled (576-d Small, 960-d Large). Standard, but it throws away
+      *where* things are.
+    * ``grid``: a mid-level 14 x 14 map (stride 16) average-pooled to a 7 x 7 grid and flattened, with signed square
+      root and L2 normalisation. It keeps the layout of the palm lines, which is what identifies a palm.
 
     ``weights=None`` builds a randomly initialised network (used in tests to avoid a download).
     """
@@ -19,12 +26,27 @@ class MobileNetV3Features:
         cls = {"small": keras.applications.MobileNetV3Small, "large": keras.applications.MobileNetV3Large}[variant]
         self.size = size
         self.name = f"MobileNetV3-{variant.capitalize()}"
-        self.net = cls(input_shape=(size, size, 3), include_top=False, weights=weights, pooling="avg",
-                       include_preprocessing=True)
+        base = cls(input_shape=(size, size, 3), include_top=False, weights=weights, pooling=None,
+                   include_preprocessing=True)
+        mid = base.get_layer(MID_LAYER[variant]).output
+        gap = keras.layers.GlobalAveragePooling2D()(base.output)
+        grid = keras.layers.AveragePooling2D(pool_size=2)(mid)
+        grid = keras.layers.Flatten()(grid)
+        self.net = keras.Model(base.input, [gap, grid])
+
+    def extract(self, gray: np.ndarray, batch: int = 64) -> dict[str, np.ndarray]:
+        gaps, grids = [], []
+        for i in range(0, len(gray), batch):
+            g, m = self.net.predict(to_rgb255(gray[i:i + batch]), verbose=0)
+            gaps.append(g)
+            grids.append(m)
+        grid = np.concatenate(grids).astype(np.float32)
+        grid = np.sign(grid) * np.sqrt(np.abs(grid))
+        grid /= np.linalg.norm(grid, axis=1, keepdims=True) + 1e-8
+        return {"gap": np.concatenate(gaps).astype(np.float32), "grid": grid}
 
     def __call__(self, gray: np.ndarray, batch: int = 64) -> np.ndarray:
-        out = [self.net.predict(to_rgb255(gray[i:i + batch]), verbose=0) for i in range(0, len(gray), batch)]
-        return np.concatenate(out).astype(np.float32)
+        return self.extract(gray, batch)["gap"]
 
 
 def load_images(paths, size: int = 224, clahe: bool = True) -> np.ndarray:
