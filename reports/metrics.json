@@ -16,62 +16,87 @@
       "eer": 0.0473,
       "tar@far=1e-3": 0.8863
     },
-    "MobileNetV3-Small + linear SVM": {
+    "MobileNetV3-Small (global pooling) + linear SVM": {
       "rank1": 0.648,
       "rank5": 0.7712,
       "eer": 0.092,
       "tar@far=1e-3": 0.6597
     },
-    "MobileNetV3-Small + cosine template": {
+    "MobileNetV3-Small (global pooling) + cosine template": {
       "rank1": 0.4343,
       "rank5": 0.5932,
       "eer": 0.152,
       "tar@far=1e-3": 0.3275
     },
-    "MobileNetV3-Large + linear SVM": {
+    "MobileNetV3-Small (7x7 mid-level grid) + linear SVM": {
+      "rank1": 0.992,
+      "rank5": 0.9967,
+      "eer": 0.0042,
+      "tar@far=1e-3": 0.9932
+    },
+    "MobileNetV3-Small (7x7 mid-level grid) + cosine template": {
+      "rank1": 0.9832,
+      "rank5": 0.9935,
+      "eer": 0.0113,
+      "tar@far=1e-3": 0.9713
+    },
+    "MobileNetV3-Large (global pooling) + linear SVM": {
       "rank1": 0.617,
       "rank5": 0.7322,
       "eer": 0.1113,
       "tar@far=1e-3": 0.6255
     },
-    "MobileNetV3-Large + cosine template": {
+    "MobileNetV3-Large (global pooling) + cosine template": {
       "rank1": 0.4062,
       "rank5": 0.5597,
       "eer": 0.1655,
       "tar@far=1e-3": 0.2758
+    },
+    "MobileNetV3-Large (7x7 mid-level grid) + linear SVM": {
+      "rank1": 0.9928,
+      "rank5": 0.9985,
+      "eer": 0.0032,
+      "tar@far=1e-3": 0.9932
+    },
+    "MobileNetV3-Large (7x7 mid-level grid) + cosine template": {
+      "rank1": 0.9897,
+      "rank5": 0.996,
+      "eer": 0.0095,
+      "tar@far=1e-3": 0.9802
     }
   },
+  "few_shot_features": "MobileNetV3-Large (7x7 mid-level grid)",
   "few_shot": [
     {
       "images_per_palm": 1,
-      "cosine_rank1": 0.2643
+      "cosine_rank1": 0.9747
     },
     {
       "images_per_palm": 2,
-      "cosine_rank1": 0.3322,
-      "svm_rank1": 0.3735
+      "cosine_rank1": 0.9848,
+      "svm_rank1": 0.9857
     },
     {
       "images_per_palm": 3,
-      "cosine_rank1": 0.365,
-      "svm_rank1": 0.4802
+      "cosine_rank1": 0.9868,
+      "svm_rank1": 0.9942
     },
     {
       "images_per_palm": 5,
-      "cosine_rank1": 0.3918,
-      "svm_rank1": 0.5498
+      "cosine_rank1": 0.9907,
+      "svm_rank1": 0.9945
     },
     {
       "images_per_palm": 10,
-      "cosine_rank1": 0.4062,
-      "svm_rank1": 0.617
+      "cosine_rank1": 0.9897,
+      "svm_rank1": 0.9928
     }
   ],
   "seconds": {
-    "CompCode": 54.3,
-    "Pixels": 103.0,
-    "MobileNetV3-Small features": 37.9,
-    "MobileNetV3-Large features": 86.9
+    "CompCode": 39.8,
+    "Pixels": 72.8,
+    "MobileNetV3-Small features": 31.1,
+    "MobileNetV3-Large features": 60.0
   },
-  "total_minutes": 15.9
+  "total_minutes": 14.4
 }

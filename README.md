@@ -19,26 +19,30 @@ It reports both biometric tasks:
 ## Results
 
 <!-- RESULTS:START -->
-Cross-session protocol on **600 palms**: 6,000 enrolment images (session 1), 6,000 test images taken on another day (session 2). Produced by the [`Benchmark`](.github/workflows/benchmark.yml) workflow on a GitHub-hosted CPU runner (15.9 min end to end).
+Cross-session protocol on **600 palms**: 6,000 enrolment images (session 1), 6,000 test images taken on another day (session 2). Produced by the [`Benchmark`](.github/workflows/benchmark.yml) workflow on a GitHub-hosted CPU runner (14.4 min end to end).
 
 | Method | Rank-1 | Rank-5 | EER | TAR @ FAR 0.1% |
 |---|---|---|---|---|
 | **CompCode (Gabor, 2004 baseline)** | **99.83%** | 99.93% | 0.17% | 99.78% |
 | Pixels + PCA + linear SVM | 88.65% | 91.87% | 4.73% | 88.63% |
-| MobileNetV3-Small + linear SVM | 64.80% | 77.12% | 9.20% | 65.97% |
-| MobileNetV3-Small + cosine template | 43.43% | 59.32% | 15.20% | 32.75% |
-| MobileNetV3-Large + linear SVM | 61.70% | 73.22% | 11.13% | 62.55% |
-| MobileNetV3-Large + cosine template | 40.62% | 55.97% | 16.55% | 27.58% |
+| MobileNetV3-Small (global pooling) + linear SVM | 64.80% | 77.12% | 9.20% | 65.97% |
+| MobileNetV3-Small (global pooling) + cosine template | 43.43% | 59.32% | 15.20% | 32.75% |
+| MobileNetV3-Small (7x7 mid-level grid) + linear SVM | 99.20% | 99.67% | 0.42% | 99.32% |
+| MobileNetV3-Small (7x7 mid-level grid) + cosine template | 98.32% | 99.35% | 1.13% | 97.13% |
+| MobileNetV3-Large (global pooling) + linear SVM | 61.70% | 73.22% | 11.13% | 62.55% |
+| MobileNetV3-Large (global pooling) + cosine template | 40.62% | 55.97% | 16.55% | 27.58% |
+| MobileNetV3-Large (7x7 mid-level grid) + linear SVM | 99.28% | 99.85% | 0.32% | 99.32% |
+| MobileNetV3-Large (7x7 mid-level grid) + cosine template | 98.97% | 99.60% | 0.95% | 98.02% |
 
-**Enrolment images needed** (best extractor):
+**Enrolment images needed** (MobileNetV3-Large (7x7 mid-level grid)):
 
 | Images per palm | Cosine template rank-1 | Linear SVM rank-1 |
 |---|---|---|
-| 1 | 26.43% | – |
-| 2 | 33.22% | 37.35% |
-| 3 | 36.50% | 48.02% |
-| 5 | 39.18% | 54.98% |
-| 10 | 40.62% | 61.70% |
+| 1 | 97.47% | – |
+| 2 | 98.48% | 98.57% |
+| 3 | 98.68% | 99.42% |
+| 5 | 99.07% | 99.45% |
+| 10 | 98.97% | 99.28% |
 
 <p align="center">
   <img src="reports/figures/cmc.png" width="48%">
