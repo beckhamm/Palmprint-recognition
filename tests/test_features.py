@@ -25,3 +25,13 @@ def test_mobilenet_feature_dims_without_download():
     x = np.random.default_rng(0).random((2, 96, 96)).astype(np.float32)
     small = MobileNetV3Features("small", weights=None, size=96)(x)
     assert small.shape == (2, 576) and np.isfinite(small).all()
+
+
+def test_fft_compcode_matches_spatial_convolution():
+    from scipy import ndimage
+
+    imgs = np.stack([synthetic_palm(i, i) for i in range(4)])
+    bank = gabor_bank()
+    ref = np.stack([np.stack([ndimage.convolve(g, f, mode="reflect") for f in bank]).argmin(0)[2::4, 2::4]
+                    for g in imgs])
+    assert (compcode(imgs, bank=bank) == ref).all()
