@@ -1,0 +1,29 @@
+name: Benchmark on Tongji palmprints
+# Downloads the public Tongji ROI images, runs the full cross-session benchmark and publishes the results
+# (job summary + a "benchmark-reports" artifact with metrics.json and the figures).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "scripts/**", "requirements.txt", ".github/workflows/benchmark.yml"]
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download Tongji ROI images
+        run: python scripts/download_tongji.py data/tongji
+      - name: Run benchmark
+        run: PYTHONPATH=src python -m palmprint.run --data data/tongji/ROI --out reports
+      - name: Job summary
+        run: python scripts/summary.py reports/metrics.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-reports
+          path: reports/
