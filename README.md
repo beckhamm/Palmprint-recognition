@@ -71,7 +71,7 @@ pip install -r requirements.txt
 make data        # downloads Tongji ROI images into data/tongji/ROI
 make benchmark   # writes reports/metrics.json and reports/figures/*
 make smoke       # 1-minute run on generated palm-like images (a wiring check, not a result)
-make test        # 14 tests; no downloads needed
+make test        # 15 tests; no downloads needed
 ```
 
 Use the recognizer on your own ROI images:

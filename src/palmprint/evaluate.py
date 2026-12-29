@@ -19,9 +19,13 @@ def svm_pipeline(kind: str = "linear", pca: int | None = None, C: float = 1.0):
     return make_pipeline(*steps)
 
 
-def svm_scores(clf, X: np.ndarray) -> np.ndarray:
-    """Decision scores (N_probe, N_classes), higher = more similar."""
-    return clf.decision_function(X)
+def svm_scores(clf, X: np.ndarray, chunk: int = 250) -> np.ndarray:
+    """Decision scores (N_probe, N_classes), higher = more similar.
+
+    Computed in chunks: one-vs-one SVC builds an (n, classes * (classes - 1) / 2) matrix internally, which is
+    about 8.6 GB for 6,000 probes and 600 palms at once.
+    """
+    return np.concatenate([clf.decision_function(X[i:i + chunk]) for i in range(0, len(X), chunk)])
 
 
 def cosine_scores(gallery: np.ndarray, g_ids: np.ndarray, probe: np.ndarray, classes: np.ndarray) -> np.ndarray:

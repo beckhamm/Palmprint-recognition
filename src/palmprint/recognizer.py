@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .evaluate import svm_pipeline
+from .evaluate import svm_pipeline, svm_scores
 from .features import MobileNetV3Features, load_images
 
 
@@ -18,7 +18,7 @@ class PalmRecognizer:
 
     def identify(self, paths: list[str], top: int = 3) -> list[list[tuple]]:
         """For each image, the ``top`` most likely identities with their SVM decision scores."""
-        scores = self.clf.decision_function(self.extractor(load_images(paths)))
+        scores = svm_scores(self.clf, self.extractor(load_images(paths)))
         if scores.ndim == 1:  # two enrolled identities
             scores = np.stack([-scores, scores], axis=1)
         classes = self.clf.classes_

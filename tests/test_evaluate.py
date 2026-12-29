@@ -26,3 +26,12 @@ def test_cosine_templates():
 def test_summarize_keys():
     r = summarize(np.eye(10), np.arange(10))
     assert r["rank1"] == 1.0 and r["eer"] == 0 and len(r["cmc"]) == 10
+
+
+def test_svm_scores_chunked_equals_full():
+    from palmprint.evaluate import svm_pipeline, svm_scores
+
+    rng = np.random.default_rng(1)
+    X, y = rng.normal(size=(60, 8)), np.repeat(np.arange(6), 10)
+    clf = svm_pipeline("linear").fit(X, y)
+    assert np.allclose(svm_scores(clf, X, chunk=7), clf.decision_function(X))
