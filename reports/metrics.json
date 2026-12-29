@@ -1,0 +1,77 @@
+{
+  "protocol": "cross-session: session 1 = gallery/train, session 2 = probe/test",
+  "palms": 600,
+  "gallery_images": 6000,
+  "probe_images": 6000,
+  "results": {
+    "CompCode (Gabor, 2004 baseline)": {
+      "rank1": 0.9983,
+      "rank5": 0.9993,
+      "eer": 0.0017,
+      "tar@far=1e-3": 0.9978
+    },
+    "Pixels + PCA + linear SVM": {
+      "rank1": 0.8865,
+      "rank5": 0.9187,
+      "eer": 0.0473,
+      "tar@far=1e-3": 0.8863
+    },
+    "MobileNetV3-Small + linear SVM": {
+      "rank1": 0.648,
+      "rank5": 0.7712,
+      "eer": 0.092,
+      "tar@far=1e-3": 0.6597
+    },
+    "MobileNetV3-Small + cosine template": {
+      "rank1": 0.4343,
+      "rank5": 0.5932,
+      "eer": 0.152,
+      "tar@far=1e-3": 0.3275
+    },
+    "MobileNetV3-Large + linear SVM": {
+      "rank1": 0.617,
+      "rank5": 0.7322,
+      "eer": 0.1113,
+      "tar@far=1e-3": 0.6255
+    },
+    "MobileNetV3-Large + cosine template": {
+      "rank1": 0.4062,
+      "rank5": 0.5597,
+      "eer": 0.1655,
+      "tar@far=1e-3": 0.2758
+    }
+  },
+  "few_shot": [
+    {
+      "images_per_palm": 1,
+      "cosine_rank1": 0.2643
+    },
+    {
+      "images_per_palm": 2,
+      "cosine_rank1": 0.3322,
+      "svm_rank1": 0.3735
+    },
+    {
+      "images_per_palm": 3,
+      "cosine_rank1": 0.365,
+      "svm_rank1": 0.4802
+    },
+    {
+      "images_per_palm": 5,
+      "cosine_rank1": 0.3918,
+      "svm_rank1": 0.5498
+    },
+    {
+      "images_per_palm": 10,
+      "cosine_rank1": 0.4062,
+      "svm_rank1": 0.617
+    }
+  ],
+  "seconds": {
+    "CompCode": 54.3,
+    "Pixels": 103.0,
+    "MobileNetV3-Small features": 37.9,
+    "MobileNetV3-Large features": 86.9
+  },
+  "total_minutes": 15.9
+}

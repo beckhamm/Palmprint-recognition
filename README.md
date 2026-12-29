@@ -19,9 +19,35 @@ It reports both biometric tasks:
 ## Results
 
 <!-- RESULTS:START -->
-Results are produced by the [`Benchmark`](.github/workflows/benchmark.yml) workflow, which downloads the dataset
-from the authors' link and runs the full protocol on a GitHub-hosted runner. The table and figures below are
-filled in from its first run.
+Cross-session protocol on **600 palms**: 6,000 enrolment images (session 1), 6,000 test images taken on another day (session 2). Produced by the [`Benchmark`](.github/workflows/benchmark.yml) workflow on a GitHub-hosted CPU runner (15.9 min end to end).
+
+| Method | Rank-1 | Rank-5 | EER | TAR @ FAR 0.1% |
+|---|---|---|---|---|
+| **CompCode (Gabor, 2004 baseline)** | **99.83%** | 99.93% | 0.17% | 99.78% |
+| Pixels + PCA + linear SVM | 88.65% | 91.87% | 4.73% | 88.63% |
+| MobileNetV3-Small + linear SVM | 64.80% | 77.12% | 9.20% | 65.97% |
+| MobileNetV3-Small + cosine template | 43.43% | 59.32% | 15.20% | 32.75% |
+| MobileNetV3-Large + linear SVM | 61.70% | 73.22% | 11.13% | 62.55% |
+| MobileNetV3-Large + cosine template | 40.62% | 55.97% | 16.55% | 27.58% |
+
+**Enrolment images needed** (best extractor):
+
+| Images per palm | Cosine template rank-1 | Linear SVM rank-1 |
+|---|---|---|
+| 1 | 26.43% | – |
+| 2 | 33.22% | 37.35% |
+| 3 | 36.50% | 48.02% |
+| 5 | 39.18% | 54.98% |
+| 10 | 40.62% | 61.70% |
+
+<p align="center">
+  <img src="reports/figures/cmc.png" width="48%">
+  <img src="reports/figures/det.png" width="48%">
+</p>
+<p align="center">
+  <img src="reports/figures/few_shot.png" width="44%">
+  <img src="reports/figures/samples.png" width="40%">
+</p>
 <!-- RESULTS:END -->
 
 ## Dataset and protocol
